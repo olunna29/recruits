@@ -1,0 +1,62 @@
+---
+title: "Recruits"
+author: "Oluchi Nnadi"
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(primer.tutorials)
+library(tidymodels)
+library(broom)
+library(marginaleffects)
+```
+
+```{r}
+recruits |> 
+  ggplot(aes(x = height, fill = sex)) +
+  geom_density(alpha = 0.5) +
+  theme_minimal() +
+  labs(
+    title = "Height Distribution of Recruits by Sex",
+    subtitle = "On average, male recruits are taller than female recruits",
+    x = "Height (cm)",
+    y = "Density",
+    fill = "Sex",
+    caption = "Source: recruits dataset, primer.tutorials package"
+  )
+```
+
+```{r}
+#| cache: true
+fit_recruits <- linear_reg(engine = "lm") |> 
+  fit(height ~ sex, data = recruits)
+```
+
+```{r}
+plot_predictions(fit_recruits, condition = "sex", draw = FALSE) |> 
+  ggplot(aes(x = estimate, y = sex, xmin = conf.low, xmax = conf.high, color = sex)) +
+  geom_errorbar(width = 0.2, linewidth = 1.2) +
+  geom_point(size = 4) +
+  scale_color_manual(values = c("Female" = "#E69F00", "Male" = "#56B4E9")) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14),
+    plot.subtitle = element_text(color = "gray30", size = 11),
+    axis.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  ) +
+  labs(
+    title = "Estimated Height of Recruits by Sex",
+    subtitle = "On average, male recruits are estimated to be 8.9 cm taller than female recruits",
+    x = "Estimated Height (cm)",
+    y = "Sex",
+    caption = "Data source: NHANES via primer.tutorials"
+  )
+```
+
+Summary: Height is a something that can vary widely from person to person, with gender playing a major role on its value. Using NHANES data of 50 surveyed men and women between 18 and 27, we aim create a model that will estimate the average height of next year's USMC recruits while accounting for gender differences. However, because the NHANES data comes from a volunteer survey, it is possible that bias could be introduced into our model and skew the outcome. We modeled height as a normally distributed variable which is linear function of sex to create a interval of the potential average height. When graphed, the average height for males hovered around 175 cm while females were closer to 166, showing a stark height difference; although, the smaller female sample size increased uncertainty and led to wider error bars.
